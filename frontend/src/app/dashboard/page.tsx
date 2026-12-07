@@ -188,6 +188,7 @@ export default function DashboardOverviewPage() {
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                        <th scope="col" className="py-2.5 pr-4">Assistant</th>
                         <th scope="col" className="py-2.5 pr-4">Question Type</th>
                         <th scope="col" className="py-2.5 pr-4">Status</th>
                         <th scope="col" className="py-2.5 pr-4">Decisions</th>
@@ -198,7 +199,10 @@ export default function DashboardOverviewPage() {
                     <tbody className="divide-y divide-slate-100">
                       {data.usage.recent_logs.map((log) => (
                         <tr key={log.id}>
-                          <td className="py-3 pr-4 font-medium text-slate-800">
+                          <td className="py-3 pr-4 font-semibold text-slate-900">
+                            {log.assistant_name ?? "Unknown Assistant"}
+                          </td>
+                          <td className="py-3 pr-4 font-medium text-slate-700">
                             {log.question_type.replaceAll("_", " ")}
                           </td>
                           <td className="py-3 pr-4">

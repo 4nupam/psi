@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import case, func, select
+from sqlalchemy import and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import bind_tenant_rls
@@ -75,12 +75,19 @@ class UsageRepository:
         agg = (await self.session.execute(agg_stmt)).one()
 
         recent_stmt = (
-            select(UsageLog)
+            select(UsageLog, Assistant.name.label("assistant_name"))
+            .outerjoin(
+                Assistant,
+                and_(
+                    Assistant.id == UsageLog.assistant_id,
+                    Assistant.organization_id == UsageLog.organization_id,
+                ),
+            )
             .where(UsageLog.organization_id == organization_id)
             .order_by(UsageLog.created_at.desc())
             .limit(recent_limit)
         )
-        recent_rows = (await self.session.execute(recent_stmt)).scalars().all()
+        recent_rows = (await self.session.execute(recent_stmt)).all()
 
         return UsageSummaryResponse(
             total_asked=int(agg.total_asked or 0),
@@ -91,15 +98,17 @@ class UsageRepository:
             avg_latency_ms=round(float(agg.avg_latency_ms or 0.0), 1),
             recent_logs=[
                 UsageLogEntry(
-                    id=r.id,
-                    question_type=r.question_type,
-                    answer_status=r.answer_status,
-                    needs_human_review=r.needs_human_review,
-                    decision_count=r.decision_count,
-                    latency_ms=r.latency_ms,
-                    created_at=r.created_at,
+                    id=row.UsageLog.id,
+                    assistant_id=row.UsageLog.assistant_id,
+                    assistant_name=row.assistant_name or "Unknown Assistant",
+                    question_type=row.UsageLog.question_type,
+                    answer_status=row.UsageLog.answer_status,
+                    needs_human_review=row.UsageLog.needs_human_review,
+                    decision_count=row.UsageLog.decision_count,
+                    latency_ms=row.UsageLog.latency_ms,
+                    created_at=row.UsageLog.created_at,
                 )
-                for r in recent_rows
+                for row in recent_rows
             ],
         )
 

@@ -177,6 +177,8 @@ export interface PublicAskResponse {
 
 export interface UsageLogEntry {
   id: string;
+  assistant_id: string | null;
+  assistant_name: string | null;
   question_type: string;
   answer_status: string;
   needs_human_review: boolean;

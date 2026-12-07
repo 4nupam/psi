@@ -10,6 +10,8 @@ class UsageLogEntry(BaseModel):
     """Recent query telemetry entry (anonymized, tenant-scoped)."""
 
     id: UUID
+    assistant_id: UUID | None = None
+    assistant_name: str | None = None
     question_type: str
     answer_status: str
     needs_human_review: bool

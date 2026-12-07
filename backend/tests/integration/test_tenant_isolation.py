@@ -197,12 +197,14 @@ async def test_two_organizations_full_tenant_isolation(
     assert own_q.json()["answer_status"] == "answered"
     assert own_q.json()["citations"][0]["document_name"] == "Apex_Confidential.pdf"
 
-    # 8. Usage logs remain isolated per organization
+    # 8. Usage logs remain isolated per organization and include assistant_name
     usage_a = (await client.get("/api/v1/usage", headers=headers_a)).json()
     usage_b = (await client.get("/api/v1/usage", headers=headers_b)).json()
     assert usage_a["total_asked"] == 1
     assert usage_a["answered"] == 1
+    assert usage_a["recent_logs"][0]["assistant_name"] == "Apex Bot"
     assert usage_b["total_asked"] == 1
     assert usage_b["insufficient_information"] == 1
+    assert usage_b["recent_logs"][0]["assistant_name"] == "Nova Bot"
 
     get_settings.cache_clear()
