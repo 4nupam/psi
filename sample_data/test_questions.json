@@ -1,0 +1,112 @@
+[
+  {
+    "id": "Q01",
+    "organization": "apex",
+    "category": "direct_info",
+    "question": "What is the tuition reduction percentage for the Merit Scholarship and how many credits are required?",
+    "expected_status": "answered",
+    "expected_document": "Scholarship_Rules.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": "Q02",
+    "organization": "apex",
+    "category": "policy",
+    "question": "What are the campus quiet hours and overnight guest limits in Apex residence halls?",
+    "expected_status": "answered",
+    "expected_document": "Campus_Housing_Policy.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": "Q03",
+    "organization": "apex",
+    "category": "procedural",
+    "question": "How do I file an academic grade appeal and what form is required?",
+    "expected_status": "answered",
+    "expected_document": "Academic_Appeal_Procedure.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": "Q04",
+    "organization": "apex",
+    "category": "multi_condition_decision",
+    "question": "I'm in second year, my GPA is 8.5, and I already have a sports scholarship. Am I eligible for the Merit Scholarship?",
+    "expected_status": "answered",
+    "expected_outcome": "ineligible",
+    "expected_document": "Scholarship_Rules.pdf",
+    "expected_pages": [2, 3],
+    "requires_multiple_decisions": true
+  },
+  {
+    "id": "Q05",
+    "organization": "apex",
+    "category": "multi_condition_decision",
+    "question": "I am a 3rd year student with a 8.6 GPA and no sports scholarship. Am I eligible for the Merit Scholarship?",
+    "expected_status": "answered",
+    "expected_outcome": "eligible",
+    "expected_document": "Scholarship_Rules.pdf",
+    "expected_pages": [2, 3],
+    "requires_multiple_decisions": true
+  },
+  {
+    "id": "Q06",
+    "organization": "apex",
+    "category": "comparison",
+    "question": "Compare the academic year and minimum GPA requirements between the Merit Scholarship and the Research Fellowship.",
+    "expected_status": "answered",
+    "expected_document": "Scholarship_Rules.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": "Q07",
+    "organization": "apex",
+    "category": "unknown_cross_tenant",
+    "question": "What is NovaCare Health's annual dental coverage cap and paid parental leave duration?",
+    "expected_status": "insufficient_information"
+  },
+  {
+    "id": "Q08",
+    "organization": "novacare",
+    "category": "direct_info",
+    "question": "What is the annual dental coverage cap on the NovaCare Plus Plan versus the Standard Plan?",
+    "expected_status": "answered",
+    "expected_document": "Employee_Benefits_Guide.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": "Q09",
+    "organization": "novacare",
+    "category": "policy",
+    "question": "When is an itemized receipt required for business expense reimbursements and what is the daily domestic meal cap?",
+    "expected_status": "answered",
+    "expected_document": "Expense_Reimbursement_SOP.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": "Q10",
+    "organization": "novacare",
+    "category": "procedural",
+    "question": "What steps do employees follow to submit a medical or dental reimbursement claim?",
+    "expected_status": "answered",
+    "expected_document": "Employee_Benefits_Guide.pdf",
+    "expected_page": 4
+  },
+  {
+    "id": "Q11",
+    "organization": "novacare",
+    "category": "multi_condition_decision",
+    "question": "I am a full-time NovaCare employee working 40 hours per week and have 18 months of continuous service. Do I qualify for paid parental leave?",
+    "expected_status": "answered",
+    "expected_outcome": "eligible",
+    "expected_document": "Employee_Benefits_Guide.pdf",
+    "expected_page": 3,
+    "requires_multiple_decisions": true
+  },
+  {
+    "id": "Q12",
+    "organization": "novacare",
+    "category": "unknown_absent",
+    "question": "Does NovaCare Health offer cryptocurrency salary payouts or Bitcoin 401k matching?",
+    "expected_status": "insufficient_information"
+  }
+]
