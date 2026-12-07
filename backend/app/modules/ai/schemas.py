@@ -1,5 +1,6 @@
 """Pydantic v2 schemas for LLM orchestration and public assistant responses."""
 
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -156,3 +157,24 @@ class PublicAskResponse(BaseModel):
     missing_information: list[str] = Field(default_factory=list)
     conversation_id: UUID | None = None
     latency_ms: int = 0
+
+
+class PublicMessageItem(BaseModel):
+    """Persisted message returned when reloading a visitor conversation."""
+
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    answer_status: AnswerStatus | None = None
+    needs_human_review: bool = False
+    citations: list[CitationRef] = Field(default_factory=list)
+    decision_summary: AggregatedDecisionOutcome | None = None
+    created_at: datetime
+
+
+class PublicChatHistoryResponse(BaseModel):
+    """Chronological conversation history for a visitor session."""
+
+    visitor_session_id: str
+    conversation_id: UUID | None = None
+    messages: list[PublicMessageItem] = Field(default_factory=list)

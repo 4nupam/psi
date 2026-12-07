@@ -175,6 +175,23 @@ export interface PublicAskResponse {
   latency_ms: number;
 }
 
+export interface PublicMessageItem {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  answer_status: "answered" | "insufficient_information" | "needs_human_review" | "error" | null;
+  needs_human_review: boolean;
+  citations: CitationRef[];
+  decision_summary: AggregatedDecisionOutcome | null;
+  created_at: string;
+}
+
+export interface PublicChatHistoryResponse {
+  visitor_session_id: string;
+  conversation_id: string | null;
+  messages: PublicMessageItem[];
+}
+
 export interface UsageLogEntry {
   id: string;
   assistant_id: string | null;

@@ -189,13 +189,35 @@ async def test_two_organizations_full_tenant_isolation(
     assert cross_q.json()["citations"] == []
 
     # 7. Asking Apex's assistant about Apex's scholarship cites ONLY Apex_Confidential.pdf
+    session_id = "visitor-session-persistence-check"
     own_q = await client.post(
         f"/api/v1/public/assistants/{token_a}/ask",
-        json={"question": "What is the Apex Merit Scholarship GPA requirement?"},
+        json={
+            "question": "What is the Apex Merit Scholarship GPA requirement?",
+            "visitor_session_id": session_id,
+        },
     )
     assert own_q.status_code == 200
     assert own_q.json()["answer_status"] == "answered"
     assert own_q.json()["citations"][0]["document_name"] == "Apex_Confidential.pdf"
+
+    # 7b. Chat history persists for token_a + session_id, and is isolated from token_b
+    hist_a = await client.get(
+        f"/api/v1/public/assistants/{token_a}/history",
+        params={"visitor_session_id": session_id},
+    )
+    assert hist_a.status_code == 200
+    assert len(hist_a.json()["messages"]) == 2
+    assert hist_a.json()["messages"][0]["role"] == "user"
+    assert hist_a.json()["messages"][1]["role"] == "assistant"
+    assert hist_a.json()["messages"][1]["citations"][0]["document_name"] == "Apex_Confidential.pdf"
+
+    hist_b = await client.get(
+        f"/api/v1/public/assistants/{token_b}/history",
+        params={"visitor_session_id": session_id},
+    )
+    assert hist_b.status_code == 200
+    assert hist_b.json()["messages"] == []
 
     # 8. Usage logs remain isolated per organization and include assistant_name
     usage_a = (await client.get("/api/v1/usage", headers=headers_a)).json()

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Bot, Code2, ExternalLink, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Bot, Code2, ExternalLink, KeyRound, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -93,13 +93,13 @@ export default function AssistantManagementPage() {
 
   return (
     <DashboardShell>
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="space-y-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
             Assistant & Embed Management
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Generate a secure visitor assistant URL, rotate tokens, and copy embed snippets.
+            Create organization assistants, copy visitor chat URLs, rotate opaque tokens, and embed widgets on external sites.
           </p>
         </div>
 
@@ -114,26 +114,30 @@ export default function AssistantManagementPage() {
           </motion.div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-5">
+        <div className="grid gap-6 lg:grid-cols-12">
           {/* Create Assistant Form */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-brand-600" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Create Assistant
-              </h2>
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  Create New Assistant
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Server-validated tokens never expose secrets or PDFs.
+                </p>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Tokens identify your assistant server-side without exposing secrets or PDFs.
-            </p>
 
             {createMutation.isError && (
               <div
                 role="alert"
-                className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+                className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
               >
                 {createMutation.error instanceof ApiClientError
-                  ? createMutation.error.message
+                  ? createAssistantErrorMessage(createMutation.error)
                   : "Failed to create assistant."}
               </div>
             )}
@@ -141,7 +145,7 @@ export default function AssistantManagementPage() {
             <form
               onSubmit={handleSubmit((v) => createMutation.mutate(v))}
               noValidate
-              className="mt-4 space-y-4"
+              className="mt-5 space-y-4"
             >
               <div>
                 <label htmlFor={nameId} className="block text-sm font-medium text-slate-800">
@@ -153,7 +157,7 @@ export default function AssistantManagementPage() {
                   aria-invalid={Boolean(errors.name)}
                   {...register("name")}
                   placeholder="Scholarship & Admissions Guide"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                 />
                 {errors.name && (
                   <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p>
@@ -169,7 +173,7 @@ export default function AssistantManagementPage() {
                   type="text"
                   {...register("description")}
                   placeholder="Evaluates scholarship eligibility and policy rules"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                 />
               </div>
 
@@ -181,14 +185,14 @@ export default function AssistantManagementPage() {
                   id={welcomeId}
                   rows={3}
                   {...register("welcome_message")}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
               >
                 {createMutation.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -201,9 +205,9 @@ export default function AssistantManagementPage() {
           </section>
 
           {/* Active Assistant URL & Embed Code */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
             {assistantsQuery.isLoading ? (
-              <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+              <div className="h-72 animate-pulse rounded-xl bg-slate-100" />
             ) : !activeAssistant ? (
               <div className="flex h-full flex-col items-center justify-center py-12 text-center">
                 <Bot className="h-10 w-10 text-slate-400" aria-hidden="true" />
@@ -222,13 +226,36 @@ export default function AssistantManagementPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-5"
               >
+                {assistants.length > 1 && (
+                  <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-4">
+                    {assistants.map((a) => {
+                      const isSelected = a.id === activeAssistant.id;
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => setSelectedAssistantId(a.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                            isSelected
+                              ? "border-brand-600 bg-brand-50 text-brand-700"
+                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{a.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-lg font-semibold text-slate-900">
                         {activeAssistant.name}
                       </h2>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                         Active
                       </span>
                     </div>
@@ -238,27 +265,13 @@ export default function AssistantManagementPage() {
                       </p>
                     )}
                   </div>
-
-                  {assistants.length > 1 && (
-                    <select
-                      aria-label="Select assistant"
-                      value={activeAssistant.id}
-                      onChange={(e) => setSelectedAssistantId(e.target.value)}
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-                    >
-                      {assistants.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name} ({a.token_prefix})
-                        </option>
-                      ))}
-                    </select>
-                  )}
                 </div>
 
                 {/* Assistant URL Box */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <KeyRound className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                       Public Visitor URL
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -266,14 +279,14 @@ export default function AssistantManagementPage() {
                       <Link
                         href={`/assistant/${activeAssistant.assistant_url.split("/assistant/").pop() ?? ""}`}
                         target="_blank"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
                       >
                         <span>Open Chat</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
-                  <p className="mt-2 break-all rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800">
+                  <p className="mt-2.5 break-all rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800 [overflow-wrap:anywhere]">
                     {activeAssistant.assistant_url}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -296,18 +309,18 @@ export default function AssistantManagementPage() {
                       <div className="flex items-center gap-2">
                         <Code2 className="h-4 w-4 text-brand-600" aria-hidden="true" />
                         <span className="text-sm font-semibold text-slate-900">
-                          Embed Code
+                          Website Embed Code
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
                           <button
                             type="button"
                             onClick={() => setEmbedTab("iframe")}
-                            className={`rounded-md px-2.5 py-1 font-medium ${
+                            className={`rounded-md px-2.5 py-1 font-medium transition ${
                               embedTab === "iframe"
                                 ? "bg-white text-slate-900 shadow-sm"
-                                : "text-slate-600"
+                                : "text-slate-600 hover:text-slate-900"
                             }`}
                           >
                             Iframe
@@ -315,10 +328,10 @@ export default function AssistantManagementPage() {
                           <button
                             type="button"
                             onClick={() => setEmbedTab("javascript")}
-                            className={`rounded-md px-2.5 py-1 font-medium ${
+                            className={`rounded-md px-2.5 py-1 font-medium transition ${
                               embedTab === "javascript"
                                 ? "bg-white text-slate-900 shadow-sm"
-                                : "text-slate-600"
+                                : "text-slate-600 hover:text-slate-900"
                             }`}
                           >
                             JS Snippet
@@ -337,7 +350,7 @@ export default function AssistantManagementPage() {
 
                     <pre
                       tabIndex={0}
-                      className="mt-2.5 overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100"
+                      className="mt-2.5 overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100"
                     >
                       <code>
                         {embedTab === "iframe"
@@ -376,4 +389,8 @@ export default function AssistantManagementPage() {
       />
     </DashboardShell>
   );
+}
+
+function createAssistantErrorMessage(err: ApiClientError): string {
+  return err.message || "Failed to create assistant.";
 }

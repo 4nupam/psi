@@ -13,6 +13,7 @@ import type {
   MeResponse,
   PublicAskResponse,
   PublicAssistantMetadataResponse,
+  PublicChatHistoryResponse,
   UsageSummaryResponse,
 } from "@/types/api";
 
@@ -208,6 +209,12 @@ export const apiClient = {
   getPublicAssistant: (token: string) =>
     requestJson<PublicAssistantMetadataResponse>(
       `/api/v1/public/assistants/${encodeURIComponent(token)}`,
+      { skipAuth: true }
+    ),
+
+  getPublicChatHistory: (token: string, visitorSessionId: string) =>
+    requestJson<PublicChatHistoryResponse>(
+      `/api/v1/public/assistants/${encodeURIComponent(token)}/history?visitor_session_id=${encodeURIComponent(visitorSessionId)}`,
       { skipAuth: true }
     ),
 

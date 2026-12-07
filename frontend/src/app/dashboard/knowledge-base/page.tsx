@@ -138,25 +138,38 @@ export default function KnowledgeBasePage() {
 
   const docs = docsQuery.data;
   const quotaReached = docs ? docs.total >= docs.max_documents : false;
+  const quotaPct = docs
+    ? Math.min(100, Math.round((docs.total / Math.max(1, docs.max_documents)) * 100))
+    : 0;
 
   return (
     <DashboardShell>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
               Knowledge Base
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Limits: up to 10 PDFs per organization, 20 pages per PDF, and 10 MB per file.
+              Mandatory limits: up to 10 PDFs per organization, 20 pages per PDF, and 10 MB per file.
             </p>
           </div>
           {docs && (
-            <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700">
-              Documents:{" "}
-              <span className={quotaReached ? "font-bold text-rose-600" : "font-bold text-slate-900"}>
-                {docs.total} / {docs.max_documents}
-              </span>
+            <div className="min-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+                <span>Storage Quota</span>
+                <span className={quotaReached ? "font-bold text-rose-600" : "font-bold text-slate-900"}>
+                  {docs.total} / {docs.max_documents} PDFs
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    quotaReached ? "bg-rose-600" : "bg-brand-600"
+                  }`}
+                  style={{ width: `${quotaPct}%` }}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -174,7 +187,7 @@ export default function KnowledgeBasePage() {
           }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={onDrop}
-          className={`rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
+          className={`rounded-2xl border-2 border-dashed p-8 text-center shadow-sm transition-colors ${
             isDragOver ? "bg-brand-50/70" : "bg-white"
           }`}
         >
@@ -186,21 +199,20 @@ export default function KnowledgeBasePage() {
             onChange={onFileInputChange}
             className="sr-only"
           />
-          <UploadCloud
-            className={`mx-auto h-10 w-10 ${isDragOver ? "text-brand-600" : "text-slate-400"}`}
-            aria-hidden="true"
-          />
-          <p className="mt-3 text-sm font-semibold text-slate-900">
-            Drag and drop a PDF document here, or select a file
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+            <UploadCloud className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <p className="mt-4 text-sm font-semibold text-slate-900">
+            Drag and drop a PDF document here, or browse from disk
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Text is extracted page-by-page with PyMuPDF and indexed into pgvector by the worker.
+            Pages are parsed with PyMuPDF, split with page provenance, and indexed into pgvector.
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadState.status === "uploading" || quotaReached}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             <span>{quotaReached ? "10-Document Limit Reached" : "Choose PDF"}</span>
@@ -260,11 +272,11 @@ export default function KnowledgeBasePage() {
 
         {/* Document List & Live Worker Progress */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <h2 className="text-base font-semibold text-slate-900">Uploaded Documents</h2>
             {docsQuery.isFetching && (
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" aria-hidden="true" />
                 Syncing status
               </span>
             )}
@@ -273,7 +285,7 @@ export default function KnowledgeBasePage() {
           {docsQuery.isLoading && (
             <div className="mt-4 space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+                <div key={n} className="h-16 animate-pulse rounded-xl bg-slate-100" />
               ))}
             </div>
           )}
@@ -303,29 +315,33 @@ export default function KnowledgeBasePage() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="rounded-xl border border-slate-200 p-4"
+                      className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 transition hover:border-slate-300 hover:bg-white"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2.5">
-                            <FileText className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                            <span className="truncate font-medium text-slate-900">
-                              {doc.original_filename}
-                            </span>
-                            <StatusBadge status={doc.status} />
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                            <FileText className="h-5 w-5" aria-hidden="true" />
                           </div>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {doc.page_count} page{doc.page_count === 1 ? "" : "s"} ·{" "}
-                            {formatBytes(doc.file_size_bytes)} · Uploaded{" "}
-                            {new Date(doc.created_at).toLocaleString()}
-                          </p>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="truncate font-semibold text-slate-900">
+                                {doc.original_filename}
+                              </span>
+                              <StatusBadge status={doc.status} />
+                            </div>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {doc.page_count} page{doc.page_count === 1 ? "" : "s"} ·{" "}
+                              {formatBytes(doc.file_size_bytes)} · Uploaded{" "}
+                              {new Date(doc.created_at).toLocaleString()}
+                            </p>
+                          </div>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(doc)}
                           aria-label={`Delete ${doc.original_filename}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Delete</span>
@@ -333,12 +349,12 @@ export default function KnowledgeBasePage() {
                       </div>
 
                       {activeProcessing && job && (
-                        <div className="mt-3 rounded-lg bg-slate-50 p-3">
-                          <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+                        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
+                          <div className="flex items-center justify-between text-xs font-medium text-blue-900">
                             <span>{STAGE_LABELS[job.stage] ?? job.stage}</span>
                             <span>{job.progress_pct}%</span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-blue-100">
                             <motion.div
                               className="h-full bg-brand-600"
                               animate={{ width: `${job.progress_pct}%` }}
@@ -349,7 +365,7 @@ export default function KnowledgeBasePage() {
                       )}
 
                       {doc.status === "failed" && doc.error_message && (
-                        <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                        <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                           {doc.error_message}
                         </p>
                       )}

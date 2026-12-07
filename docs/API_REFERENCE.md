@@ -108,6 +108,7 @@ Response (`201 Created`):
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/public/assistants/{token}` | Assistant Token | Validate token and return public assistant metadata (name, welcome message, theme) |
+| `GET` | `/api/v1/public/assistants/{token}/history` | Assistant Token | Return persisted chronological conversation history for `?visitor_session_id=...` |
 | `POST` | `/api/v1/public/assistants/{token}/ask` | Assistant Token | Ask natural-language question; runs Retrieval -> LLM -> System 1 -> Aggregation -> Grounded Answer |
 
 *(Note: For convenience and direct alignment with assignment conceptual endpoint `POST /api/ask`, `POST /api/v1/public/assistants/{token}/ask` is the primary REST path, and we also expose `POST /api/ask` accepting `{"token": "...", "question": "..."}` delegating to the exact same service.)*
